@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Enha AI">
+    <meta name="theme-color" content="#059669">
+    
+    <title>Sistem Enha AI - Ponpes Nurul Huda</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        .safe-area-pt { padding-top: env(safe-area-inset-top); }
+        .safe-area-pb { padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .ai-shimmer {
+            background: linear-gradient(90deg, #10b981 25%, #6366f1 50%, #10b981 75%);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite linear;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 overflow-hidden font-sans">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // API Gemini (Ganti dengan API Key milikmu di sini jika ada)
+        const apiKey = ""; 
+        const MODEL_NAME = "gemini-1.5-flash";
+
+        const santriList = [
+            { id: 1, nama: 'Muhammad Raid Aldan Annaji', kode: 'mran', saldo: 500000, hadir: 'Hadir', nilai: 85 },
+            { id: 2, nama: 'Muhamad Abdul Faizal', kode: 'maf', saldo: 120000, hadir: 'Hadir', nilai: 78 },
+            { id: 3, nama: 'Dede Rohmatul Fathonah', kode: 'drf', saldo: 340000, hadir: 'Sakit', nilai: 90 },
+            { id: 4, nama: 'Dhefara Adlyna Faiza', kode: 'daf', saldo: 800000, hadir: 'Hadir', nilai: 92 }
+        ];
+
+        function App() {
+            const [isDarkMode, setIsDarkMode] = useState(false);
+            const [isLoggedIn, setIsLoggedIn] = useState(false);
+            const [activeTab, setActiveTab] = useState('home');
+            const [userRole, setUserRole] = useState('admin');
+            const [aiChatOpen, setAiChatOpen] = useState(false);
+
+            useEffect(() => {
+                if (isDarkMode) document.documentElement.classList.add('dark');
+                else document.documentElement.classList.remove('dark');
+            }, [isDarkMode]);
+
+            if (!isLoggedIn) {
+                return (
+                    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
+                        <div className="w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl p-8 border border-slate-100">
+                            <div className="text-center mb-8">
+                                <div className="w-20 h-20 bg-emerald-600 rounded-3xl mx-auto flex items-center justify-center text-4xl shadow-lg mb-4 text-white">🕌</div>
+                                <h1 className="text-2xl font-bold text-slate-800">Enha AI</h1>
+                                <p className="text-sm text-slate-500 mt-2">Ponpes Nurul Huda Langgongsari</p>
+                            </div>
+                            <div className="space-y-4">
+                                <button onClick={() => { setUserRole('admin'); setIsLoggedIn(true); }} className="w-full bg-emerald-600 py-4 rounded-2xl text-white font-bold shadow-xl active:scale-95 transition-transform">LOGIN ADMIN</button>
+                                <button onClick={() => { setUserRole('wali'); setIsLoggedIn(true); }} className="w-full bg-white border-2 border-emerald-600 py-4 rounded-2xl text-emerald-600 font-bold active:scale-95 transition-transform">LOGIN WALI SANTRI</button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="bg-slate-50 dark:bg-slate-900 h-screen w-screen flex justify-center overflow-hidden">
+                    <div className="w-full max-w-md bg-white dark:bg-slate-900 h-full relative flex flex-col shadow-2xl">
+                        {/* Header */}
+                        <div className="p-4 flex justify-between items-center safe-area-pt bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold">NH</div>
+                                <h1 className="font-bold dark:text-white">Pondok Enha AI</h1>
+                            </div>
+                            <button onClick={() => setIsDarkMode(!isDarkMode)} className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                                <i className={`fa-solid ${isDarkMode ? 'fa-sun text-amber-400' : 'fa-moon text-slate-600'}`}></i>
+                            </button>
+                        </div>
+
+                        {/* Content */}
+                        <div className="flex-1 overflow-y-auto p-4 space-y-6 hide-scrollbar">
+                            <div className="bg-gradient-to-br from-emerald-600 to-indigo-700 rounded-3xl p-6 text-white shadow-lg">
+                                <p className="text-emerald-100 text-sm">Assalamu'alaikum,</p>
+                                <h2 className="text-2xl font-bold mt-1">{userRole === 'admin' ? 'Admin Pondok' : 'Wali Santri'}</h2>
+                                <button onClick={() => setAiChatOpen(true)} className="mt-4 bg-white/20 backdrop-blur-md px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2">
+                                    <i className="fa-solid fa-wand-magic-sparkles"></i> TANYA ASISTEN AI
+                                </button>
+                            </div>
+
+                            <div className="grid grid-cols-4 gap-4">
+                                {[
+                                    { label: 'Santri', icon: 'users', color: 'bg-blue-500' },
+                                    { label: 'Tabungan', icon: 'wallet', color: 'bg-emerald-500' },
+                                    { label: 'Nilai', icon: 'star', color: 'bg-amber-500' },
+                                    { label: 'Absen', icon: 'clipboard-list', color: 'bg-rose-500' }
+                                ].map((item, i) => (
+                                    <div key={i} className="flex flex-col items-center gap-2">
+                                        <div className={`w-14 h-14 ${item.color} text-white rounded-2xl flex items-center justify-center shadow-md`}>
+                                            <i className={`fa-solid fa-${item.icon} text-xl`}></i>
+                                        </div>
+                                        <span className="text-[10px] font-bold text-slate-500">{item.label}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Navigation */}
+                        <div className="bg-white/95 dark:bg-slate-900/95 border-t p-4 safe-area-pb flex justify-around items-center rounded-t-[2.5rem] shadow-2xl">
+                            <button className="text-emerald-600"><i className="fa-solid fa-house text-xl"></i></button>
+                            <button className="text-slate-400" onClick={() => setAiChatOpen(true)}><i className="fa-solid fa-comment-dots text-xl"></i></button>
+                            <button className="text-slate-400" onClick={() => setIsLoggedIn(false)}><i className="fa-solid fa-power-off text-xl"></i></button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
